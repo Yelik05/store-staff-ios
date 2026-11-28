@@ -275,7 +275,7 @@ struct MessagesView: View {
                     }
             }
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.items.isEmpty && model.threads.isEmpty {
                 await model.load(reset: true)
@@ -603,7 +603,7 @@ struct MessageDetailSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("消息详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -649,7 +649,7 @@ struct ConversationView: View {
             }
             inputBar
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
     }
 
     private var header: some View {
@@ -827,7 +827,7 @@ struct AnnouncementsView: View {
                     }
                 }
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("门店公告")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -941,7 +941,7 @@ private struct NoticeDetailSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("公告详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

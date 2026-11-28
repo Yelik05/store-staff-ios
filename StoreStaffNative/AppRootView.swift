@@ -98,19 +98,20 @@ struct AppRootView: View {
 struct LaunchView: View {
     var body: some View {
         VStack(spacing: 18) {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(AppColor.primary)
-                .frame(width: 64, height: 64)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(AppColor.brandGradient)
+                .frame(width: 68, height: 68)
                 .overlay(
                     Text("塔")
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(size: 32, weight: .bold))
                         .foregroundColor(.white)
                 )
+                .shadow(color: AppColor.primary.opacity(0.28), radius: 18, x: 0, y: 8)
             ProgressView()
                 .scaleEffect(0.9)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AppColor.background.ignoresSafeArea())
+        .background(AppBackdrop())
     }
 }
 
@@ -221,18 +222,23 @@ struct MainTabView: View {
         }
     }
 
+    /// 浮动胶囊底栏：玻璃材质 + 选中胶囊，贴近 iOS 最新版标签栏观感。
     private var bottomBar: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             ForEach(tabs.indices, id: \.self) { index in
                 let item = tabs[index]
+                let selected = tab == index
                 Button {
-                    tab = index
-                    overlay = nil
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                        tab = index
+                        overlay = nil
+                    }
                 } label: {
-                    VStack(spacing: 4) {
+                    VStack(spacing: 3) {
                         ZStack(alignment: .topTrailing) {
-                            Image(systemName: tab == index ? item.2 : item.1)
-                                .font(.system(size: 20, weight: .regular))
+                            Image(systemName: selected ? item.2 : item.1)
+                                .font(.system(size: 19, weight: selected ? .semibold : .regular))
+                                .symbolRenderingMode(.hierarchical)
                             if index == 1 && taskBadge {
                                 Circle()
                                     .fill(Sem.bad)
@@ -241,25 +247,31 @@ struct MainTabView: View {
                             }
                         }
                         Text(item.0)
-                            .font(.ssCaption)
+                            .font(.ssTab)
                             .lineLimit(1)
                     }
-                    .foregroundColor(tab == index ? AppColor.primary : AppColor.textSecondary)
+                    .foregroundColor(selected ? AppColor.primary : AppColor.textSecondary)
                     .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(selected ? AppColor.primary.opacity(0.12) : Color.clear)
+                    )
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
         }
-        .padding(.top, 8)
-        .padding(.bottom, 2)
-        .background(AppColor.surface.ignoresSafeArea(edges: .bottom))
+        .padding(6)
+        .background(.ultraThinMaterial, in: Capsule(style: .continuous))
+        .background(AppColor.surface.opacity(0.5), in: Capsule(style: .continuous))
         .overlay(
-            Rectangle()
-                .fill(AppColor.outline)
-                .frame(height: 0.5),
-            alignment: .top
+            Capsule(style: .continuous)
+                .strokeBorder(AppColor.glassEdge, lineWidth: 0.9)
         )
+        .shadow(color: AppColor.cardShadow, radius: 18, x: 0, y: 8)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 4)
     }
 
     private var taskBadge: Bool {
@@ -401,7 +413,12 @@ struct ProfileView: View {
                     }
                     .frame(width: 52, height: 52)
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(AppColor.outline.opacity(0.7), lineWidth: 0.6))
+                    .overlay(
+                        Circle().strokeBorder(
+                            LinearGradient(colors: [AppColor.primary.opacity(0.65), AppColor.brandGold.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            lineWidth: 1.4
+                        )
+                    )
                     .onTapGesture { showAvatarPicker = true }
 
                     VStack(alignment: .leading, spacing: 2) {
@@ -466,7 +483,7 @@ struct ProfileView: View {
             }
             .padding(.horizontal, 16)
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .sheet(isPresented: $showAccountInfo) {
             AccountInfoSheet(userName: userName)
         }
@@ -617,7 +634,7 @@ private struct AccountInfoSheet: View {
                 }
                 .padding(.horizontal, 16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("账号资料")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -679,7 +696,7 @@ private struct PasswordSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("修改密码")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -127,7 +127,7 @@ struct ExpiryView: View {
                     }
             }
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.check == nil { await model.load() }
         }
@@ -636,7 +636,7 @@ struct DatePickerSheet: View {
                 Spacer()
             }
             .padding(.top, 8)
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("选择日期")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -725,7 +725,7 @@ struct ExpiryEditorSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("登记效期")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

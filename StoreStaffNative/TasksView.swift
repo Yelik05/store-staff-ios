@@ -442,7 +442,7 @@ struct TasksView: View {
                     }
             }
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.overview == nil { await model.load() }
         }
@@ -1244,7 +1244,7 @@ struct ReassignDialog: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle(target.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1356,7 +1356,7 @@ struct SubmitDialog: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle(submitTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

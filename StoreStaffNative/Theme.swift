@@ -34,6 +34,10 @@ enum AppColor {
     static let onPrimary = Color.white
     static let onPrimaryContainer = Color(light: 0x5C0400, dark: 0xFFDAD6)
 
+    /// 渐变辅助色，用于品牌渐变与光斑背景。
+    static let primarySoft = Color(light: 0xFF7A45, dark: 0xFF9A6B)
+    static let brandGold = Color(light: 0xF2B705, dark: 0xE8C15A)
+
     static let background = Color(light: 0xF5F4F2, dark: 0x0F0F0F)
     static let surface = Color(light: 0xFFFFFF, dark: 0x181818)
     static let surfaceVariant = Color(light: 0xFAF9F7, dark: 0x1F1F1F)
@@ -41,6 +45,24 @@ enum AppColor {
     static let textSecondary = Color(light: 0x787878, dark: 0x8C8A86)
     static let outline = Color(light: 0xE5E3DF, dark: 0x2A2A2A)
     static let outlineVariant = Color(light: 0xEFEDEA, dark: 0x242424)
+
+    /// 卡片投影：深色模式加深，避免浅色投影在深色底上发灰。
+    static let cardShadow = Color(uiColor: UIColor { traits in
+        UIColor(white: 0, alpha: traits.userInterfaceStyle == .dark ? 0.55 : 0.07)
+    })
+
+    static let brandGradient = LinearGradient(
+        colors: [Color(light: 0xE10600, dark: 0xFF6B5E), Color(light: 0xFF5A2B, dark: 0xFF9A6B)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    /// 玻璃边缘高光：顶部偏白、底部回落到底色描边。
+    static let glassEdge = LinearGradient(
+        colors: [Color.white.opacity(0.55), Color.white.opacity(0.08), AppColor.outline.opacity(0.55)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
 }
 
 /// 语义色：成功 / 提醒 / 信息 / 异常 / 中性。
@@ -60,40 +82,97 @@ enum Sem {
 // MARK: - 圆角与卡片
 
 enum Radius {
-    static let badge: CGFloat = 6
-    static let field: CGFloat = 10
-    static let card: CGFloat = 16
-    static let sheet: CGFloat = 20
+    static let badge: CGFloat = 8
+    static let field: CGFloat = 14
+    static let card: CGFloat = 22
+    static let sheet: CGFloat = 28
 }
 
 extension View {
-    /// 卡片背景：纸白底 + 暖描边（对齐安卓 Card）。
+    /// 卡片：大圆角 + 柔和投影 + 渐变描边，接近 iOS 最新版的分组卡片。
     func cardSurface(radius: CGFloat = Radius.card) -> some View {
         self
             .background(AppColor.surface)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(AppColor.outline, lineWidth: 0.7)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.55), AppColor.outline.opacity(0.45)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
             )
+            .shadow(color: AppColor.cardShadow, radius: 14, x: 0, y: 6)
+    }
+
+    /// 玻璃卡片：半透明材质 + 高光描边，用于登录卡、浮层与底栏。
+    func glassSurface(radius: CGFloat = Radius.sheet) -> some View {
+        self
+            .background(.ultraThinMaterial)
+            .background(AppColor.surface.opacity(0.55))
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(AppColor.glassEdge, lineWidth: 0.9)
+            )
+            .shadow(color: AppColor.cardShadow, radius: 22, x: 0, y: 10)
     }
 
     func screenBackground() -> some View {
-        self.background(AppColor.background.ignoresSafeArea())
+        self.background(AppBackdrop())
+    }
+}
+
+/// 背景：底色 + 两团品牌色光斑，深浅色模式自动降饱和。
+struct AppBackdrop: View {
+    var body: some View {
+        ZStack {
+            AppColor.background
+            GeometryReader { geo in
+                ZStack {
+                    Circle()
+                        .fill(AppColor.primary.opacity(0.16))
+                        .frame(width: geo.size.width * 1.05, height: geo.size.width * 1.05)
+                        .blur(radius: 110)
+                        .offset(x: -geo.size.width * 0.42, y: -geo.size.height * 0.32)
+                    Circle()
+                        .fill(AppColor.brandGold.opacity(0.14))
+                        .frame(width: geo.size.width * 0.9, height: geo.size.width * 0.9)
+                        .blur(radius: 120)
+                        .offset(x: geo.size.width * 0.45, y: geo.size.height * 0.05)
+                }
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// 按压回弹，替代默认点击反馈。
+struct PressScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.92 : 1)
+            .animation(.spring(response: 0.28, dampingFraction: 0.8), value: configuration.isPressed)
     }
 }
 
 // MARK: - 文本样式
 
 extension Font {
-    static let ssHeadline = Font.system(size: 24, weight: .semibold)
-    static let ssTitle = Font.system(size: 20, weight: .semibold)
-    static let ssTitle3 = Font.system(size: 18, weight: .semibold)
-    static let ssTitle4 = Font.system(size: 16, weight: .semibold)
+    static let ssDisplay = Font.system(size: 30, weight: .bold)
+    static let ssHeadline = Font.system(size: 28, weight: .bold)
+    static let ssTitle = Font.system(size: 24, weight: .bold)
+    static let ssTitle3 = Font.system(size: 19, weight: .semibold)
+    static let ssTitle4 = Font.system(size: 17, weight: .semibold)
     static let ssBody = Font.system(size: 15)
     static let ssBody14 = Font.system(size: 14)
     static let ssSmall = Font.system(size: 12)
     static let ssCaption = Font.system(size: 11)
+    static let ssTab = Font.system(size: 10, weight: .medium)
     static let ssMono = Font.system(size: 13, design: .monospaced)
 }
 

@@ -545,7 +545,7 @@ struct AttendanceView: View {
             monthBar
             content
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.data == nil { await model.load() }
         }
@@ -766,7 +766,7 @@ struct SalaryView: View {
             DetailHeader(title: "薪资", subtitle: "月度工资与扣款明细", onBack: onBack)
             content
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.months.isEmpty { await model.load() }
         }
@@ -1020,7 +1020,7 @@ struct ScoreView: View {
             DetailHeader(title: "量化分", subtitle: "维度得分与加减分明细", onBack: onBack)
             content
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.months.isEmpty { await model.load() }
         }
@@ -1413,7 +1413,7 @@ struct ReimburseView: View {
                     }
             }
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.claims.isEmpty { await model.load() }
         }
@@ -1805,7 +1805,7 @@ struct ReimburseCreateSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("新建报销")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1894,7 +1894,7 @@ struct ReimburseDetailSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle(claim.categoryName.isEmpty ? "报销详情" : claim.categoryName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -2012,7 +2012,7 @@ struct ContactsView: View {
                     }
             }
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.list.isEmpty { await model.load() }
         }
@@ -2267,7 +2267,7 @@ struct ContactDetailSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle(staff.name.isEmpty ? "同事" : staff.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -2406,7 +2406,7 @@ struct AgendaView: View {
                     }
             }
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.items.isEmpty { await model.load() }
         }
@@ -2758,7 +2758,7 @@ struct AgendaEditorSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle(model.editing == nil ? "新建日程" : "编辑日程")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

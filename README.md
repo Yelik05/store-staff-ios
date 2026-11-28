@@ -89,13 +89,14 @@ cp -R build/Build/Products/Release-iphoneos/StoreStaffNative.app Payload/
 zip -qry StoreStaffNative-unsigned.ipa Payload
 ```
 
-Windows 无法编译 Swift，请使用仓库根目录的 GitHub Actions 工作流：
+Windows 无法编译 Swift，请使用 Codemagic 云端构建（仓库根目录 `codemagic.yaml`）：
 
-```
-.github/workflows/ios-unsigned-ipa.yml
-```
+| Workflow | 用途 | 产物 |
+| --- | --- | --- |
+| `ios-unsigned-ipa` | 未签名包，无需证书 | `StoreStaffNative-unsigned.ipa` |
+| `ios-signed-ipa` | Ad Hoc 签名包，证书与描述文件来自 Codemagic Code signing identities | `build/ios/ipa/*.ipa` |
 
-产物为 `StoreStaffNative-unsigned.ipa`（未签名），下载后按 `deliverables/ios-native/交付说明.md` 自签安装。
+签名材料需要在 Codemagic 中补充，清单见 `deliverables/ios-native/交付说明.md` 第十节。未签名包下载后按同文档第五、六节用 Sideloadly / AltStore 安装。
 
 ## 通知与 APNs
 

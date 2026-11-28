@@ -59,10 +59,10 @@ struct StatusBadge: View {
         Text(text)
             .font(.ssCaption)
             .foregroundColor(kind.foreground)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
             .background(kind.background)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.badge, style: .continuous))
+            .clipShape(Capsule())
             .lineLimit(1)
     }
 }
@@ -198,18 +198,29 @@ struct ShiftTodayCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text("今日排班")
-                    .font(.ssTitle4)
-                    .foregroundColor(AppColor.text)
+            HStack(spacing: 10) {
+                Image(systemName: "clock.badge.checkmark")
+                    .font(.system(size: 15, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundColor(AppColor.primary)
+                    .frame(width: 34, height: 34)
+                    .background(AppColor.primary.opacity(0.12), in: Circle())
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("今日排班")
+                        .font(.ssTitle4)
+                        .foregroundColor(AppColor.text)
+                    Text(Fmt.execDate(dateText.isEmpty ? (shift?.date ?? "") : dateText))
+                        .font(.ssCaption)
+                        .foregroundColor(AppColor.textSecondary)
+                }
                 Spacer(minLength: 0)
-                Text(Fmt.execDate(dateText.isEmpty ? (shift?.date ?? "") : dateText))
-                    .font(.ssSmall)
-                    .foregroundColor(AppColor.textSecondary)
                 if onTap != nil {
                     Text("查看")
                         .font(.ssCaption)
                         .foregroundColor(AppColor.primary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(AppColor.primary.opacity(0.1), in: Capsule())
                 }
             }
 

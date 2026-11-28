@@ -217,7 +217,7 @@ struct ScheduleView: View {
                     }
             }
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.leave == nil { await model.load() }
         }
@@ -544,7 +544,7 @@ struct LeaveApplySheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("申请排休")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -734,7 +734,7 @@ struct ShiftApplySheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("申请排班")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -50,7 +50,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 header
-                    .padding(.top, 10)
+                    .padding(.top, 6)
 
                 if model.loading && model.snapshot == nil {
                     ProgressView()
@@ -73,7 +73,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
         }
-        .background(AppColor.background.ignoresSafeArea())
+        .screenBackground()
         .task {
             if model.snapshot == nil {
                 await model.load()
@@ -85,30 +85,40 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Button(action: onOpenProfile) {
                 Group {
                     if let key = model.snapshot?.avatar, !key.isEmpty {
-                        RemoteImage(key: key, corner: 21, contentMode: .fill)
+                        RemoteImage(key: key, corner: 23, contentMode: .fill)
                     } else {
                         Circle()
                             .fill(AppColor.primaryContainer)
                             .overlay(
                                 Text(String(displayName.prefix(1)))
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 17, weight: .semibold))
                                     .foregroundColor(AppColor.primary)
                             )
                     }
                 }
-                .frame(width: 42, height: 42)
+                .frame(width: 46, height: 46)
                 .clipShape(Circle())
-                .overlay(Circle().stroke(AppColor.outline.opacity(0.7), lineWidth: 0.6))
+                .overlay(
+                    Circle().strokeBorder(
+                        LinearGradient(
+                            colors: [AppColor.primary.opacity(0.7), AppColor.brandGold.opacity(0.6)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1.6
+                    )
+                )
+                .shadow(color: AppColor.cardShadow, radius: 8, x: 0, y: 3)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(greeting)，\(displayName)")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.ssTitle3)
                     .foregroundColor(AppColor.text)
                     .lineLimit(1)
                 Text(storeName)
@@ -120,36 +130,42 @@ struct HomeView: View {
 
             if model.refreshing {
                 ProgressView().scaleEffect(0.8)
+                    .frame(width: 40, height: 40)
             } else {
-                Button {
+                headerIcon("arrow.clockwise") {
                     Task { await model.load(refresh: true) }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 18))
-                        .foregroundColor(AppColor.textSecondary)
-                        .frame(width: 40, height: 40)
                 }
             }
 
-            Button(action: onOpenMessages) {
-                ZStack(alignment: .topTrailing) {
-                    Image(systemName: "bell")
-                        .font(.system(size: 19))
-                        .foregroundColor(AppColor.textSecondary)
-                        .frame(width: 40, height: 40)
-                    if unreadCount > 0 {
-                        Text(unreadCount > 99 ? "99+" : "\(unreadCount)")
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 4)
-                            .frame(minWidth: 16, minHeight: 16)
-                            .background(Sem.bad)
-                            .clipShape(Capsule())
-                            .offset(x: -2, y: 3)
-                    }
+            headerIcon("bell", badge: unreadCount, action: onOpenMessages)
+        }
+    }
+
+    /// 玻璃圆形图标按钮，带未读角标。
+    private func headerIcon(_ name: String, badge: Int = 0, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: name)
+                    .font(.system(size: 17, weight: .medium))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundColor(AppColor.text)
+                    .frame(width: 40, height: 40)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .background(AppColor.surface.opacity(0.5), in: Circle())
+                    .overlay(Circle().strokeBorder(AppColor.glassEdge, lineWidth: 0.8))
+                if badge > 0 {
+                    Text(badge > 99 ? "99+" : "\(badge)")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 16, minHeight: 16)
+                        .background(Sem.bad)
+                        .clipShape(Capsule())
+                        .offset(x: 3, y: -2)
                 }
             }
         }
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private var displayName: String {
@@ -179,13 +195,17 @@ private struct MetricsRow: View {
                 title: "待办任务",
                 value: "\(snapshot.todayPending)",
                 hint: snapshot.overdue > 0 ? "逾期 \(snapshot.overdue) 项" : "今日到期",
-                hintColor: snapshot.overdue > 0 ? Sem.bad : AppColor.textSecondary
+                hintColor: snapshot.overdue > 0 ? Sem.bad : AppColor.textSecondary,
+                icon: "checklist",
+                tint: AppColor.primary
             )
             MetricCard(
                 title: "未读通知",
                 value: "\(snapshot.unread)",
                 hint: "私信与公告",
-                hintColor: AppColor.textSecondary
+                hintColor: AppColor.textSecondary,
+                icon: "bell.badge",
+                tint: AppColor.brandGold
             )
         }
     }
@@ -196,16 +216,27 @@ private struct MetricCard: View {
     let value: String
     let hint: String
     let hintColor: Color
+    let icon: String
+    let tint: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(.ssSmall)
-                .foregroundColor(AppColor.textSecondary)
+            HStack {
+                Text(title)
+                    .font(.ssSmall)
+                    .foregroundColor(AppColor.textSecondary)
+                Spacer(minLength: 0)
+                Image(systemName: icon)
+                    .font(.system(size: 13, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundColor(tint)
+                    .frame(width: 28, height: 28)
+                    .background(tint.opacity(0.14), in: Circle())
+            }
             Text(value)
                 .font(.ssHeadline)
                 .foregroundColor(AppColor.text)
-                .padding(.top, 6)
+                .padding(.top, 8)
             Text(hint)
                 .font(.ssCaption)
                 .foregroundColor(hintColor)

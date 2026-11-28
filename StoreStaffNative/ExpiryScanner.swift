@@ -687,7 +687,7 @@ struct ManualScanSheet: View {
                 }
                 .padding(16)
             }
-            .background(AppColor.background.ignoresSafeArea())
+            .screenBackground()
             .navigationTitle("手动输入")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
